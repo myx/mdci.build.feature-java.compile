@@ -12,6 +12,7 @@ CompileJavaSources(){
 		Distro CompileCachedJavaProject $projectName
 	) || {
 		echo "⛔ ERROR: CompileJavaSources: compilation failed: $projectName" >&2
+		Distro DistroBuildProblems --add output 2301-compile-java "$projectName" java "compilation failed"
 		return 1
 	}
 	
@@ -34,6 +35,8 @@ CompileJavaSources(){
 
 type Prefix >/dev/null 2>&1 || . "$( myx.common which lib/prefix )"
 type Parallel >/dev/null 2>&1 || . "$( myx.common which lib/parallel )"
+
+Distro DistroBuildProblems --clear output 2301-compile-java "$( Distro ListDistroProjects --select-changed )"
 
 Distro ListDistroProvides --select-changed --filter-and-cut "source-process:" \
 | { grep -e " compile-java$" || [ $? -eq 1 ] ; } \
